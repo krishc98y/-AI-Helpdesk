@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Helpdesk</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <div class="chat-header">
+            <div class="bot-icon">🤖</div>
+
+            <div>
+                <h2>AI Helpdesk</h2>
+                <p>Online • Ready to help</p>
+            </div>
+        </div>
+
+
+        <div class="chat-box" id="chatBox">
+
+            <div class="message bot-message">
+                <div class="avatar">🤖</div>
+
+                <div class="message-content">
+                    <p>
+                        Hey! 👋 I'm your AI Helpdesk Assistant.
+                        How can I help you today?
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="typing" id="typing">
+            AI is typing...
+        </div>
+
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your message..."
+                autocomplete="off"
+            >
+
+            <button onclick="sendMessage()">
+                ➤
+            </button>
+
+        </div>
+
+    </div>
+
+
+<script>
+
+function sendMessage() {
+
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+
+    if (message === "") {
+        return;
+    }
+
+    addMessage(message, "user");
+
+    input.value = "";
+
+    document.getElementById("typing").style.display = "block";
+
+
+    fetch("/chat", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            message: message
+        })
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        document.getElementById("typing").style.display = "none";
+
+        addMessage(data.response, "bot");
+
+    })
+
+    .catch(error => {
+
+        document.getElementById("typing").style.display = "none";
+
+        addMessage(
+            "Sorry, something went wrong. Please try again.",
+            "bot"
+        );
+
+        console.error(error);
+
+    });
+
+}
+
+
+function addMessage(message, sender) {
+
+    let chatBox = document.getElementById("chatBox");
+
+    let messageDiv = document.createElement("div");
+
+    messageDiv.classList.add(
+        "message",
+        sender === "user"
+            ? "user-message"
+            : "bot-message"
+    );
+
+
+    if (sender === "bot") {
+
+        messageDiv.innerHTML = `
+            <div class="avatar">🤖</div>
+
+            <div class="message-content">
+                <p>${message}</p>
+            </div>
+        `;
+
+    } else {
+
+        messageDiv.innerHTML = `
+            <div class="message-content">
+                <p>${message}</p>
+            </div>
+        `;
+
+    }
+
+
+    chatBox.appendChild(messageDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+}
